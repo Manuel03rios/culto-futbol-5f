@@ -1,0 +1,177 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Catálogo // Culto Fútbol 5F</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#FBF9F5] text-stone-900 min-h-screen flex flex-col">
+
+    <!-- Barra superior -->
+    <header class="bg-[#1C1917] text-[#FBF9F5] border-b border-stone-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <a href="{% url 'inicio' %}" class="px-3 py-1.5 rounded border border-amber-500/60 text-amber-400 font-bold tracking-widest text-sm uppercase">
+                CULTO 5F
+            </a>
+
+            <form method="GET" action="{% url 'catalogo' %}" class="flex-1 max-w-xl flex items-center bg-[#FBF9F5] text-stone-900 rounded-full overflow-hidden pl-4 pr-1 py-1">
+                {% if marca_activa and marca_activa|lower != "todas" %}
+                    <input type="hidden" name="marca" value="{{ marca_activa }}" />
+                {% endif %}
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ query }}"
+                    placeholder="Buscar jerseys, tachones, balones..."
+                    class="w-full bg-transparent text-sm focus:outline-none text-stone-900 placeholder-stone-500"
+                />
+                <button
+                    type="submit"
+                    class="bg-[#1C1917] text-[#FBF9F5] hover:bg-stone-800 text-xs font-semibold px-4 py-1.5 rounded-full transition cursor-pointer"
+                >
+                    Buscar
+                </button>
+            </form>
+
+            <nav class="flex items-center gap-5 text-sm">
+                <a href="{% url 'inicio' %}" class="text-stone-300 hover:text-amber-400 transition">Inicio</a>
+                <a href="{% url 'catalogo' %}" class="text-amber-400 font-semibold">Catálogo</a>
+                <a href="{% url 'ficha' %}" class="text-stone-300 hover:text-amber-400 transition">Ficha de Pago</a>
+                <a href="{% url 'carrito' %}" class="bg-[#D4A359] hover:bg-[#c29046] text-[#1C1917] font-semibold px-4 py-1.5 rounded-full transition">
+                    Carrito
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex-1">
+
+        <!-- Filtro por marcas -->
+        <div class="flex flex-wrap items-center gap-2 mb-8">
+            <a
+                href="{% url 'catalogo' %}{% if query %}?q={{ query|urlencode }}{% endif %}"
+                class="px-4 py-1.5 rounded-full text-xs font-semibold transition {% if not marca_activa or marca_activa|lower == 'todas' %}bg-[#C8964E] text-[#1C1917]{% else %}bg-[#1C1917] text-[#FBF9F5] hover:bg-stone-800{% endif %}"
+            >
+                Todas las marcas
+            </a>
+
+            {% for m in marcas %}
+                <a
+                    href="{% url 'catalogo_marca' m %}{% if query %}?q={{ query|urlencode }}{% endif %}"
+                    class="px-4 py-1.5 rounded-full text-xs font-semibold transition {% if marca_activa|lower == m|lower %}bg-[#C8964E] text-[#1C1917]{% else %}bg-[#1C1917] text-[#FBF9F5] hover:bg-stone-800{% endif %}"
+                >
+                    {{ m }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <!-- Encabezado de sección -->
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+            <div>
+                <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-stone-500 mb-1">
+                    CATÁLOGO OFICIAL // CULTO FÚTBOL 5F
+                </p>
+                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-stone-900">
+                    {% if marca_activa and marca_activa|lower != "todas" %}
+                        {{ marca_activa }}
+                    {% else %}
+                        Todos los productos
+                    {% endif %}
+                </h1>
+            </div>
+
+            <p class="text-sm text-stone-500">
+                {{ total_productos }} producto(s)
+            </p>
+        </div>
+
+        <!-- Grid de productos -->
+        {% if productos_bd %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for prod in productos_bd %}
+                    <article class="bg-white rounded-2xl border border-stone-200 hover:border-amber-500/60 transition shadow-sm overflow-hidden flex flex-col justify-between p-4">
+                        <div>
+                            <!-- Contenedor limpio solo para la imagen del producto -->
+                            <div class="relative w-full aspect-[4/3] rounded-xl bg-stone-100 overflow-hidden mb-4">
+                                <span class="absolute top-3 left-3 z-10 bg-[#1C1917] text-[#FBF9F5] text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded">
+                                    DISPONIBLE
+                                </span>
+
+                                {% if prod.imagen_archivo %}
+                                    <img
+                                        src="{% static prod.imagen_archivo %}"
+                                        alt="{{ prod.nombre }}"
+                                        onerror="this.onerror=null;this.src='{% static 'America1.jpg' %}';"
+                                        class="w-full h-full object-cover"
+                                    />
+                                {% else %}
+                                    <img
+                                        src="{% static 'America1.jpg' %}"
+                                        alt="{{ prod.nombre }}"
+                                        class="w-full h-full object-cover"
+                                    />
+                                {% endif %}
+                            </div>
+
+                            <p class="text-[11px] font-semibold tracking-[0.15em] uppercase text-stone-400 mb-1">
+                                {{ prod.marca }} // CULTO FÚTBOL 5F
+                            </p>
+
+                            <h2 class="text-lg font-bold text-stone-900 leading-snug mb-2">
+                                <a href="{% url 'detalle_producto' prod.id %}" class="hover:text-amber-700 transition">
+                                    {{ prod.nombre }}
+                                </a>
+                            </h2>
+
+                            <p class="text-sm text-stone-600 line-clamp-2 mb-4">
+                                {{ prod.descripcion }}
+                            </p>
+                        </div>
+
+                        <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-3">
+                            <div>
+                                <span class="block text-[11px] text-stone-400">Precio</span>
+                                <span class="text-lg font-extrabold text-stone-900">${{ prod.precio }} MXN</span>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <a
+                                    href="{% url 'detalle_producto' prod.id %}"
+                                    class="px-3 py-2 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-100 transition"
+                                >
+                                    Ver detalle
+                                </a>
+
+                                <form method="POST" action="{% url 'agregar_al_carrito' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="nombre" value="{{ prod.nombre }}" />
+                                    <input type="hidden" name="precio" value="{{ prod.precio }}" />
+                                    <button
+                                        type="submit"
+                                        class="px-3.5 py-2 rounded-lg bg-[#1C1917] hover:bg-stone-800 text-[#FBF9F5] text-xs font-semibold transition cursor-pointer"
+                                    >
+                                        Agregar
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-white rounded-2xl border border-stone-200 p-10 text-center">
+                <p class="text-base font-semibold text-stone-800 mb-1">No se encontraron productos.</p>
+                <p class="text-sm text-stone-500 mb-4">Intenta con otra marca o limpia el filtro de búsqueda.</p>
+                <a href="{% url 'catalogo' %}" class="inline-block px-5 py-2 rounded-full bg-[#1C1917] text-[#FBF9F5] text-xs font-semibold">
+                    Ver todo el catálogo
+                </a>
+            </div>
+        {% endif %}
+
+    </main>
+
+</body>
+</html>

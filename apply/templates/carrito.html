@@ -1,0 +1,429 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tu Carrito de Fútbol · Culto Fútbol 5F</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body class="bg-[#f4f4f4] text-[#1c1c1c] min-h-screen flex flex-col justify-between font-sans selection:bg-[#c4a47c] selection:text-black">
+
+    <!-- Navbar superior -->
+    <header class="bg-[#222222] text-white sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-6 text-xs font-medium">
+                <a href="{% url 'catalogo' %}" class="hover:text-[#c4a47c] transition">Categorías ▾</a>
+                <a href="{% url 'inicio' %}" class="hover:text-[#c4a47c] transition">Inicio</a>
+                <a href="{% url 'catalogo_marca' 'Adidas' %}" class="hover:text-[#c4a47c] transition hidden sm:inline">Adidas</a>
+                <a href="{% url 'catalogo_marca' 'Nike' %}" class="hover:text-[#c4a47c] transition hidden sm:inline">Nike</a>
+                <a href="{% url 'catalogo_marca' 'Puma' %}" class="hover:text-[#c4a47c] transition hidden md:inline">Puma</a>
+                <a href="{% url 'ficha' %}" class="hover:text-[#c4a47c] transition hidden md:inline">Ficha de Pago</a>
+            </div>
+
+            <div class="flex items-center gap-5 text-xs">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'usuario' %}" class="text-[#c4a47c] font-semibold hover:underline flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-user"></i> Hola, {{ user.first_name|default:user.username }}
+                    </a>
+                    <a href="{% url 'ficha' %}" class="text-neutral-300 hover:text-white transition hidden sm:inline">Mis compras</a>
+                {% else %}
+                    <a href="{% url 'usuario' %}?action=login" class="text-neutral-200 hover:text-[#c4a47c] transition">Iniciar sesión</a>
+                    <a href="{% url 'usuario' %}?action=registro" class="text-neutral-200 hover:text-[#c4a47c] transition">Crear cuenta</a>
+                {% endif %}
+
+                <a href="{% url 'carrito' %}" class="relative text-[#c4a47c] font-bold flex items-center gap-1">
+                    <i class="fa-solid fa-cart-shopping text-base"></i>
+                    <span>({{ cantidad_articulos|default:0 }})</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="max-w-7xl w-full mx-auto px-4 py-8 flex-grow">
+
+        <div class="mb-6">
+            <h1 class="text-3xl font-black tracking-tight text-[#1a1a1a] flex items-center gap-2">
+                Tu Carrito de Fútbol
+                <span class="text-[#c4a47c] text-xl font-extrabold">({{ cantidad_articulos|default:0 }})</span>
+            </h1>
+            <p class="text-xs text-neutral-500 mt-1">
+                Artículos seleccionados reservados en almacén por <span class="text-[#b39368] font-mono font-semibold">14:50 min</span>
+            </p>
+        </div>
+
+        {% if carrito %}
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+                <!-- Lista de productos -->
+                <div class="lg:col-span-8 bg-white border border-neutral-200 rounded-2xl p-6 shadow-sm space-y-5">
+                    {% for item in carrito %}
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#f8f8f8] border border-neutral-200/80 rounded-xl p-4">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-neutral-900 text-[#c4a47c] flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-shirt text-lg"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-sm md:text-base font-extrabold text-[#1c1c1c]">{{ item.nombre }}</h2>
+                                    <p class="text-[11px] font-mono uppercase tracking-wider text-neutral-500 mt-0.5">
+                                        CANTIDAD: {{ item.cantidad }} · P. UNIT: ${{ item.precio|floatformat:2 }} · ARTÍCULO VERIFICADO
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between sm:justify-end gap-4">
+                                <div class="text-right">
+                                    <span class="text-base font-black text-[#1c1c1c]">${{ item.subtotal|floatformat:2 }}</span>
+                                    <span class="text-[10px] font-semibold text-[#b39368] uppercase block">MXN</span>
+                                </div>
+
+                                <form action="{% url 'quitar_del_carrito' %}" method="POST">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="nombre" value="{{ item.nombre }}">
+                                    <button type="submit" class="inline-flex items-center gap-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+                                        <i class="fa-regular fa-trash-can"></i> Quitar
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+
+                    <div class="pt-3 border-t border-neutral-100">
+                        <a href="{% url 'catalogo' %}" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#b39368] hover:text-[#1c1c1c] transition">
+                            + Añadir más artículos de fútbol
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Resumen del pedido -->
+                <div class="lg:col-span-4 bg-white border border-neutral-200 rounded-2xl p-6 shadow-sm space-y-5">
+                    <h2 class="text-xl font-extrabold text-[#1c1c1c]">Resumen del Pedido</h2>
+
+                    <div class="space-y-3 text-sm border-b border-neutral-200 pb-4">
+                        <div class="flex items-center justify-between text-neutral-600">
+                            <span>Subtotal ({{ cantidad_articulos }} artículos)</span>
+                            <span class="font-bold text-[#1c1c1c]">${{ subtotal|floatformat:2 }}</span>
+                        </div>
+                        <div class="flex items-center justify-between text-neutral-600">
+                            <span>Envío a todo México</span>
+                            <span class="bg-amber-100 text-amber-900 text-[10px] font-black uppercase px-2 py-0.5 rounded">GRATIS</span>
+                        </div>
+                        <div class="flex items-center justify-between text-neutral-600">
+                            <span>Impuestos Estimados</span>
+                            <span class="font-semibold text-[#1c1c1c]">${{ impuestos|floatformat:2 }}</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#fafafa] border border-neutral-200 rounded-xl px-4 py-3 flex items-center gap-2.5 text-xs text-neutral-700">
+                        <i class="fa-solid fa-check text-[#c4a47c] text-sm"></i>
+                        <span>Compra protegida · <strong class="font-extrabold text-[#1c1c1c]">Pago Seguro</strong></span>
+                    </div>
+
+                    <div class="flex items-baseline justify-between pt-1">
+                        <span class="text-xs font-mono uppercase tracking-wider text-neutral-500 font-bold">MONTO TOTAL</span>
+                        <span class="text-2xl font-black text-[#1c1c1c]">${{ total|floatformat:2 }}</span>
+                    </div>
+
+                    {% if user.is_authenticated %}
+                        <button
+                            type="button"
+                            id="btn-abrir-checkout"
+                            class="w-full bg-[#1c1c1c] hover:bg-black text-white font-bold text-sm py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+                        >
+                            <i class="fa-solid fa-lock text-xs text-[#c4a47c]"></i>
+                            Proceder al Pago Seguro
+                        </button>
+                    {% else %}
+                        <a
+                            href="{% url 'usuario' %}?action=login&next=/carrito/"
+                            class="w-full bg-[#1c1c1c] hover:bg-black text-white font-bold text-sm py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2"
+                        >
+                            <i class="fa-solid fa-lock text-xs text-[#c4a47c]"></i>
+                            Inicia sesión para Pagar
+                        </a>
+                    {% endif %}
+                </div>
+
+            </div>
+        {% else %}
+            <div class="bg-white border border-neutral-200 rounded-2xl p-10 text-center shadow-sm max-w-xl mx-auto space-y-4">
+                <div class="w-14 h-14 mx-auto rounded-full bg-neutral-100 text-[#c4a47c] flex items-center justify-center text-2xl">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                </div>
+                <h2 class="text-xl font-extrabold text-[#1c1c1c]">Tu carrito está vacío</h2>
+                <p class="text-xs text-neutral-500">Explora nuestros jerseys, tachones y accesorios de fútbol para armar tu pedido.</p>
+                <div class="pt-2">
+                    <a href="{% url 'catalogo' %}" class="inline-block bg-[#222222] hover:bg-[#c4a47c] hover:text-black text-white font-bold text-xs px-6 py-2.5 rounded-full transition">
+                        Ir al Catálogo
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+
+    </main>
+
+    <!-- Modal de Pago estilo Mercado Libre (con datos de tarjeta obligatorios) -->
+    <div id="modal-pago" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-xs p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-neutral-200 overflow-hidden">
+
+            <!-- Cabecera del modal -->
+            <div class="bg-[#222222] text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="border border-[#c4a47c] text-[#c4a47c] text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">
+                        CULTO PAY
+                    </span>
+                    <div>
+                        <h3 class="text-sm font-extrabold">Ingresa los datos de tu tarjeta</h3>
+                        <p class="text-[11px] text-neutral-400">Total a pagar: <strong class="text-[#f2c48d]">${{ total|floatformat:2 }} MXN</strong></p>
+                    </div>
+                </div>
+                <button type="button" id="btn-cerrar-checkout" class="text-neutral-400 hover:text-white text-lg leading-none cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <form id="form-pago-ml" action="{% url 'finalizar_compra' %}" method="POST" class="p-6 space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="metodo_pago" value="tarjeta">
+                <input type="hidden" name="tarjeta_terminacion" id="input-tarjeta-terminacion" value="">
+
+                <div class="space-y-4 bg-[#f9fafb] border border-neutral-200 rounded-xl p-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-[#1c1c1c]">Tarjeta de crédito o débito</span>
+                        <div class="flex items-center gap-2 text-neutral-500 text-lg">
+                            <i class="fa-brands fa-cc-visa"></i>
+                            <i class="fa-brands fa-cc-mastercard"></i>
+                            <i class="fa-brands fa-cc-amex"></i>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="numero-tarjeta" class="block text-[11px] font-bold text-neutral-600 mb-1">
+                            Número de tarjeta *
+                        </label>
+                        <input
+                            type="text"
+                            id="numero-tarjeta"
+                            name="numero_tarjeta"
+                            inputmode="numeric"
+                            maxlength="19"
+                            required
+                            placeholder="1234 5678 1234 5678"
+                            class="w-full bg-white border border-neutral-300 focus:border-[#009ee3] rounded-lg px-3.5 py-2.5 text-sm font-mono tracking-wider outline-none"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="nombre-titular" class="block text-[11px] font-bold text-neutral-600 mb-1">
+                            Nombre y apellido del titular *
+                        </label>
+                        <input
+                            type="text"
+                            id="nombre-titular"
+                            name="nombre_titular"
+                            required
+                            placeholder="EJ. JUAN PÉREZ"
+                            class="w-full bg-white border border-neutral-300 focus:border-[#009ee3] rounded-lg px-3.5 py-2.5 text-sm uppercase outline-none"
+                        >
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="vencimiento-tarjeta" class="block text-[11px] font-bold text-neutral-600 mb-1">
+                                Vencimiento (MM/AA) *
+                            </label>
+                            <input
+                                type="text"
+                                id="vencimiento-tarjeta"
+                                name="vencimiento_tarjeta"
+                                inputmode="numeric"
+                                maxlength="5"
+                                required
+                                placeholder="08/29"
+                                class="w-full bg-white border border-neutral-300 focus:border-[#009ee3] rounded-lg px-3.5 py-2.5 text-sm font-mono outline-none"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="cvv-tarjeta" class="block text-[11px] font-bold text-neutral-600 mb-1">
+                                Código de seguridad (CVV) *
+                            </label>
+                            <input
+                                type="password"
+                                id="cvv-tarjeta"
+                                name="cvv_tarjeta"
+                                inputmode="numeric"
+                                maxlength="4"
+                                required
+                                placeholder="123"
+                                class="w-full bg-white border border-neutral-300 focus:border-[#009ee3] rounded-lg px-3.5 py-2.5 text-sm font-mono outline-none"
+                            >
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="cuotas-tarjeta" class="block text-[11px] font-bold text-neutral-600 mb-1">
+                            Mensualidades / Cuotas
+                        </label>
+                        <select
+                            id="cuotas-tarjeta"
+                            name="cuotas"
+                            class="w-full bg-white border border-neutral-300 focus:border-[#009ee3] rounded-lg px-3 py-2 text-xs font-semibold outline-none"
+                        >
+                            <option value="1">1 pago de ${{ total|floatformat:2 }} MXN (Contado)</option>
+                            <option value="3">3 meses sin intereses</option>
+                            <option value="6">6 meses sin intereses</option>
+                            <option value="12">12 meses con tarjeta participante</option>
+                        </select>
+                    </div>
+                </div>
+
+                <p id="error-pago" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+
+                <!-- Botones de acción -->
+                <div class="flex items-center justify-end gap-3 pt-1">
+                    <button type="button" id="btn-cancelar-pago" class="px-4 py-2.5 rounded-xl text-xs font-bold text-neutral-600 hover:bg-neutral-100 transition cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="bg-[#009ee3] hover:bg-[#0086c2] text-white font-extrabold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        Confirmar y Pagar ${{ total|floatformat:2 }}
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Footer simple -->
+    <footer class="bg-[#222222] text-neutral-400 text-xs py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span class="text-[#c4a47c] font-black tracking-[0.2em] uppercase">CULTO FUTBOL 5F</span>
+            <p>&copy; 2026 Culto Futbol. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const modal = document.getElementById("modal-pago");
+            const btnAbrir = document.getElementById("btn-abrir-checkout");
+            const btnCerrar = document.getElementById("btn-cerrar-checkout");
+            const btnCancelar = document.getElementById("btn-cancelar-pago");
+            const formPago = document.getElementById("form-pago-ml");
+            const errorPago = document.getElementById("error-pago");
+            const inputTerminacion = document.getElementById("input-tarjeta-terminacion");
+
+            const numTarjeta = document.getElementById("numero-tarjeta");
+            const nombreTitular = document.getElementById("nombre-titular");
+            const vencTarjeta = document.getElementById("vencimiento-tarjeta");
+            const cvvTarjeta = document.getElementById("cvv-tarjeta");
+
+            function abrirModal() {
+                if (!modal) return;
+                modal.classList.remove("hidden");
+                modal.classList.add("flex");
+            }
+
+            function cerrarModal() {
+                if (!modal) return;
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            }
+
+            if (btnAbrir) btnAbrir.addEventListener("click", abrirModal);
+            if (btnCerrar) btnCerrar.addEventListener("click", cerrarModal);
+            if (btnCancelar) btnCancelar.addEventListener("click", cerrarModal);
+
+            if (modal) {
+                modal.addEventListener("click", (e) => {
+                    if (e.target === modal) cerrarModal();
+                });
+            }
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && modal && !modal.classList.contains("hidden")) {
+                    cerrarModal();
+                }
+            });
+
+            if (numTarjeta) {
+                numTarjeta.addEventListener("input", () => {
+                    const digits = numTarjeta.value.replace(/\D/g, "").slice(0, 16);
+                    const grupos = digits.match(/.{1,4}/g) || [];
+                    numTarjeta.value = grupos.join(" ");
+                });
+            }
+
+            if (vencTarjeta) {
+                vencTarjeta.addEventListener("input", () => {
+                    const digits = vencTarjeta.value.replace(/\D/g, "").slice(0, 4);
+                    if (digits.length >= 3) {
+                        vencTarjeta.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+                    } else {
+                        vencTarjeta.value = digits;
+                    }
+                });
+            }
+
+            if (cvvTarjeta) {
+                cvvTarjeta.addEventListener("input", () => {
+                    cvvTarjeta.value = cvvTarjeta.value.replace(/\D/g, "").slice(0, 4);
+                });
+            }
+
+            if (formPago) {
+                formPago.addEventListener("submit", (e) => {
+                    const digits = (numTarjeta.value || "").replace(/\D/g, "");
+                    const titular = (nombreTitular.value || "").trim();
+                    const venc = (vencTarjeta.value || "").trim();
+                    const cvv = (cvvTarjeta.value || "").trim();
+
+                    if (digits.length < 13 || digits.length > 19) {
+                        e.preventDefault();
+                        errorPago.textContent = "Ingresa un número de tarjeta válido (13 a 19 dígitos).";
+                        errorPago.classList.remove("hidden");
+                        numTarjeta.focus();
+                        return;
+                    }
+                    if (titular.length < 3) {
+                        e.preventDefault();
+                        errorPago.textContent = "Escribe el nombre completo del titular como aparece en la tarjeta.";
+                        errorPago.classList.remove("hidden");
+                        nombreTitular.focus();
+                        return;
+                    }
+                    if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(venc)) {
+                        e.preventDefault();
+                        errorPago.textContent = "Ingresa un vencimiento válido en formato MM/AA.";
+                        errorPago.classList.remove("hidden");
+                        vencTarjeta.focus();
+                        return;
+                    }
+                    if (cvv.length < 3 || cvv.length > 4) {
+                        e.preventDefault();
+                        errorPago.textContent = "Ingresa el código de seguridad (CVV) de 3 o 4 dígitos.";
+                        errorPago.classList.remove("hidden");
+                        cvvTarjeta.focus();
+                        return;
+                    }
+
+                    errorPago.classList.add("hidden");
+                    inputTerminacion.value = digits.slice(-4);
+                });
+            }
+
+            const errorServidor = "{{ error_pago|escapejs }}";
+            if (errorServidor && errorPago) {
+                errorPago.textContent = errorServidor;
+                errorPago.classList.remove("hidden");
+                abrirModal();
+            }
+        })();
+    </script>
+</body>
+</html>

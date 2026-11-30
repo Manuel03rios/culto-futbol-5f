@@ -1,0 +1,396 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ producto.nombre }} - Culto Fútbol 5F</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-[#f7f7f7] text-[#1c1c1c] min-h-screen flex flex-col justify-between selection:bg-[#c4a47c] selection:text-black font-sans">
+
+    <!-- Cinta superior -->
+    <div class="bg-[#c4a47c] text-white text-center text-[11px] tracking-[0.18em] uppercase py-1.5 font-semibold">
+        Culto Fútbol 5F · Detalle y Calificaciones del Producto
+    </div>
+
+    <header class="bg-[#222222] text-white sticky top-0 z-50 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col md:flex-row items-center justify-between gap-4">
+            <a href="{% url 'inicio' %}" class="border border-[#c4a47c] px-3.5 py-1 text-[#c4a47c] font-black text-xl tracking-[0.2em] uppercase hover:bg-[#c4a47c] hover:text-[#1c1c1c] transition shrink-0">
+                CULTO 5F
+            </a>
+
+            <form action="{% url 'catalogo' %}" method="GET" class="w-full md:flex-1 md:max-w-xl flex items-center bg-white rounded-full overflow-hidden px-3 py-1 shadow-inner">
+                <i class="fa-solid fa-magnifying-glass text-neutral-400 text-xs ml-1"></i>
+                <input
+                    type="text"
+                    name="q"
+                    placeholder="Buscar jerseys, tachones, balones..."
+                    class="w-full bg-transparent px-3 py-1 text-xs text-[#1c1c1c] outline-none placeholder-neutral-400"
+                >
+                <button type="submit" aria-label="Buscar" class="bg-[#222222] hover:bg-[#c4a47c] hover:text-[#1c1c1c] text-white text-xs font-bold px-3.5 py-1.5 rounded-full transition cursor-pointer">
+                    Buscar
+                </button>
+            </form>
+
+            <div class="flex items-center gap-5 text-xs font-semibold">
+                <a href="{% url 'inicio' %}" class="text-neutral-200 hover:text-[#c4a47c] transition">Inicio</a>
+                <a href="{% url 'catalogo' %}" class="text-neutral-200 hover:text-[#c4a47c] transition">Catálogo</a>
+                <a href="{% url 'ficha' %}" class="text-neutral-200 hover:text-[#c4a47c] transition">Ficha de Pago</a>
+                <a href="{% url 'carrito' %}" class="bg-[#f2c48d] hover:bg-[#e5b377] text-[#1c1c1c] font-bold px-3.5 py-2 rounded-full transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-cart-shopping"></i> Carrito
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto w-full px-4 py-6 space-y-10 flex-grow">
+
+        <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-600">
+            <div class="flex items-center gap-2">
+                <a href="{% url 'catalogo' %}" class="text-[#b39368] hover:underline font-bold">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Volver al catálogo
+                </a>
+                <span>|</span>
+                <a href="{% url 'inicio' %}" class="hover:text-black transition">Inicio</a>
+                <span>&gt;</span>
+                <a href="{% url 'catalogo_marca' producto.marca %}" class="hover:text-black transition">{{ producto.marca }}</a>
+                <span>&gt;</span>
+                <span class="text-[#1c1c1c] font-medium truncate max-w-[220px] sm:max-w-md">{{ producto.nombre }}</span>
+            </div>
+            <span class="text-[11px] font-mono text-neutral-500">ID #{{ producto.id }}</span>
+        </div>
+
+        <section class="bg-white border border-neutral-200 rounded-xl p-5 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 shadow-sm">
+
+            <div class="lg:col-span-7 flex flex-col sm:flex-row gap-4">
+                <div class="flex sm:flex-col gap-3 order-2 sm:order-1">
+                    <button
+                        type="button"
+                        id="thumb-1"
+                        onclick="seleccionarImagen(1)"
+                        class="thumb-btn w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-neutral-50 border-2 border-[#c4a47c] flex items-center justify-center text-[#b39368] overflow-hidden cursor-pointer transition p-1"
+                        title="Imagen del producto"
+                    >
+                        <img
+                            id="thumb-img-1"
+                            src="{% if imagen_archivo %}/static/{{ imagen_archivo }}{% endif %}"
+                            alt="Vista del producto"
+                            class="w-full h-full object-contain rounded-lg hidden"
+                            onload="this.classList.remove('hidden'); this.nextElementSibling.classList.add('hidden');"
+                            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                        >
+                        <i class="fa-solid fa-shirt text-xl"></i>
+                    </button>
+                </div>
+
+                <div class="flex-1 order-1 sm:order-2 bg-neutral-50 border border-neutral-200 rounded-xl min-h-[360px] md:min-h-[440px] flex items-center justify-center p-4 md:p-6 relative overflow-hidden">
+                    <span class="absolute top-4 left-4 bg-[#222222] text-[#c4a47c] text-[10px] font-mono uppercase px-2.5 py-1 rounded font-bold z-10">
+                        NUEVO · DISPONIBLE
+                    </span>
+
+                    <img
+                        id="visor-principal"
+                        src="{% if imagen_archivo %}/static/{{ imagen_archivo }}{% endif %}"
+                        alt="{{ producto.nombre }}"
+                        class="w-full h-full max-h-[400px] object-contain rounded-xl transition-all duration-200 scale-105 hidden"
+                        onload="this.classList.remove('hidden'); document.getElementById('fallback-chip').classList.add('hidden');"
+                        onerror="this.classList.add('hidden'); document.getElementById('fallback-chip').classList.remove('hidden');"
+                    >
+
+                    <div id="fallback-chip" class="flex flex-col items-center justify-center">
+                        <i class="fa-solid fa-shirt text-7xl text-[#c4a47c] mb-4"></i>
+                        <span class="text-xs font-mono uppercase tracking-widest text-neutral-500">
+                            {{ producto.marca }} // CULTO FÚTBOL 5F
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-neutral-50 border border-neutral-200 rounded-xl p-5 md:p-6 flex flex-col justify-between space-y-5">
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between text-[11px] text-neutral-500">
+                        <span>Nuevo · Garantía Culto Fútbol 5F</span>
+                        <span class="bg-[#222222] text-[#c4a47c] font-bold px-2.5 py-0.5 rounded text-[10px] uppercase">
+                            MÁS VENDIDO
+                        </span>
+                    </div>
+
+                    <h1 class="text-xl md:text-2xl font-extrabold text-[#1c1c1c] leading-snug">
+                        {{ producto.nombre }}
+                    </h1>
+
+                    <a href="#opiniones" class="inline-flex items-center gap-2 text-xs hover:opacity-90 transition">
+                        <span class="font-bold text-[#b39368]">{{ promedio_estrellas }}</span>
+                        <div class="flex items-center gap-0.5 text-amber-500">
+                            {% for n in rango_estrellas %}
+                                {% if promedio_estrellas >= n %}
+                                    <i class="fa-solid fa-star"></i>
+                                {% else %}
+                                    <i class="fa-regular fa-star text-neutral-300"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <span class="text-neutral-500">({{ total_opiniones }})</span>
+                    </a>
+
+                    <div class="pt-2 border-t border-neutral-200">
+                        <span class="text-[10px] font-mono uppercase text-neutral-500 block">PRECIO</span>
+                        <div class="text-3xl font-black text-[#1c1c1c] mt-0.5">
+                            ${{ producto.precio|floatformat:2 }} <span class="text-xs text-[#b39368] font-bold">MXN</span>
+                        </div>
+                        <p class="text-xs text-[#1c1c1c] mt-2 font-semibold">
+                            <i class="fa-solid fa-truck-fast text-[#b39368] mr-1"></i> Envío disponible a todo México
+                        </p>
+                        <p class="text-[11px] text-neutral-500 mt-1">
+                            Stock disponible · Compra protegida
+                        </p>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5 pt-2">
+                    <form action="{% url 'agregar_al_carrito' %}" method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="nombre" value="{{ producto.nombre }}">
+                        <input type="hidden" name="precio" value="{{ producto.precio }}">
+                        <button type="submit" class="w-full bg-[#222222] hover:bg-[#c4a47c] hover:text-[#1c1c1c] text-white font-extrabold text-sm py-3 rounded-full transition cursor-pointer shadow">
+                            Agregar al carrito
+                        </button>
+                    </form>
+
+                    <a href="{% url 'carrito' %}" class="w-full block text-center bg-white hover:bg-neutral-100 border border-neutral-300 text-[#1c1c1c] font-bold text-xs py-2.5 rounded-full transition">
+                        Ir al carrito y finalizar compra
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        {% if relacionados %}
+        <section class="bg-white border border-neutral-200 rounded-xl p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg md:text-xl font-extrabold text-[#1c1c1c]">Productos relacionados</h2>
+                <a href="{% url 'catalogo' %}" class="text-xs text-[#b39368] hover:underline font-bold">Ver catálogo</a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {% for rel in relacionados %}
+                <a href="{% url 'detalle_producto' rel.id %}" class="bg-neutral-50 border border-neutral-200 hover:border-[#c4a47c] rounded-xl p-4 flex flex-col justify-between transition group">
+                    <div>
+                        <div class="w-full h-28 bg-white border border-neutral-100 rounded-lg flex items-center justify-center mb-3">
+                            <i class="fa-solid fa-shirt text-3xl text-[#c4a47c] group-hover:scale-105 transition-transform"></i>
+                        </div>
+                        <span class="text-[10px] font-mono uppercase text-neutral-500 font-semibold">{{ rel.marca }}</span>
+                        <h3 class="text-xs font-bold text-[#1c1c1c] mt-0.5 line-clamp-2 group-hover:text-[#b39368] transition">
+                            {{ rel.nombre }}
+                        </h3>
+                    </div>
+                    <p class="text-base font-black text-[#1c1c1c] mt-3">
+                        ${{ rel.precio|floatformat:2 }} <span class="text-[11px] text-[#b39368] font-bold">MXN</span>
+                    </p>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="bg-white border border-neutral-200 rounded-xl p-6 md:p-8 space-y-4 shadow-sm">
+            <h2 class="text-xl md:text-2xl font-extrabold text-[#1c1c1c] border-b border-neutral-200 pb-3">
+                Descripción
+            </h2>
+            <p class="text-sm text-neutral-700 leading-relaxed whitespace-pre-line">
+                {{ producto.descripcion }}
+            </p>
+        </section>
+
+        <section id="opiniones" class="bg-white border border-neutral-200 rounded-xl p-6 md:p-8 space-y-8 shadow-sm">
+            <div class="border-b border-neutral-200 pb-4">
+                <h2 class="text-xl md:text-2xl font-extrabold text-[#1c1c1c]">Opiniones del producto</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                <div class="lg:col-span-5 bg-neutral-50 border border-neutral-200 rounded-xl p-5 space-y-4">
+                    <div class="flex items-center gap-4">
+                        <div class="text-5xl font-black text-[#1c1c1c]">{{ promedio_estrellas }}</div>
+                        <div>
+                            <div class="flex items-center gap-1 text-amber-500 text-sm">
+                                {% for n in rango_estrellas %}
+                                    {% if promedio_estrellas >= n %}
+                                        <i class="fa-solid fa-star"></i>
+                                    {% else %}
+                                        <i class="fa-regular fa-star text-neutral-300"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <p class="text-xs text-neutral-500 mt-1">
+                                {{ total_opiniones }} {% if total_opiniones == 1 %}calificación{% else %}calificaciones{% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-2">
+                        {% for item in distribucion %}
+                        <div class="flex items-center gap-3 text-xs">
+                            <span class="w-8 text-neutral-700 font-semibold">{{ item.estrellas }} <i class="fa-solid fa-star text-amber-500 text-[10px]"></i></span>
+                            <div class="flex-1 h-2 bg-neutral-200 rounded-full overflow-hidden">
+                                <div class="h-full bg-[#c4a47c] rounded-full" style="width: {{ item.porcentaje }}%;"></div>
+                            </div>
+                            <span class="w-8 text-right text-neutral-500 font-mono">{{ item.cantidad }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-neutral-50 border border-neutral-200 rounded-xl p-5 md:p-6">
+                    <h3 class="text-base font-extrabold text-[#1c1c1c] mb-1">Escribe tu opinión</h3>
+                    <p class="text-xs text-neutral-500 mb-4">Califica este producto y cuéntale a los demás qué te pareció.</p>
+
+                    {% if user.is_authenticated %}
+                    <form method="POST" class="space-y-4">
+                        {% csrf_token %}
+
+                        <div>
+                            <label class="block text-xs font-semibold text-neutral-700 mb-2">Calificación (estrellas)</label>
+                            <div class="grid grid-cols-5 gap-2 max-w-md">
+                                {% for n in rango_estrellas %}
+                                <label class="cursor-pointer">
+                                    <input
+                                        type="radio"
+                                        name="calificacion"
+                                        value="{{ n }}"
+                                        class="peer sr-only"
+                                        {% if n == 5 %}checked{% endif %}
+                                    >
+                                    <div class="py-2 rounded-lg border border-neutral-300 bg-white text-center text-xs font-bold text-neutral-700 peer-checked:bg-[#222222] peer-checked:text-[#f2c48d] peer-checked:border-[#222222] transition">
+                                        {{ n }} ★
+                                    </div>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="comentario" class="block text-xs font-semibold text-neutral-700 mb-2">Comentario</label>
+                            <textarea
+                                id="comentario"
+                                name="comentario"
+                                rows="3"
+                                required
+                                placeholder="Escribe tu experiencia con el producto..."
+                                class="w-full bg-white border border-neutral-300 rounded-xl p-3 text-sm text-[#1c1c1c] placeholder-neutral-400 outline-none focus:border-[#c4a47c] transition"
+                            ></textarea>
+                        </div>
+
+                        <button type="submit" class="bg-[#222222] hover:bg-[#c4a47c] hover:text-[#1c1c1c] text-white font-bold text-xs px-6 py-2.5 rounded-full transition cursor-pointer">
+                            Publicar opinión
+                        </button>
+                    </form>
+                    {% else %}
+                    <div class="bg-white border border-neutral-200 rounded-xl p-5 flex flex-wrap items-center justify-between gap-3">
+                        <p class="text-xs text-neutral-700">Inicia sesión para calificar el producto y dejar una opinión.</p>
+                        <a href="{% url 'usuario' %}?action=login" class="bg-[#222222] hover:bg-[#c4a47c] hover:text-[#1c1c1c] text-white font-bold text-xs px-5 py-2 rounded-full transition">
+                            Iniciar sesión
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-neutral-200">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-bold text-[#1c1c1c]">Opiniones de compradores</h3>
+                    <span class="text-xs text-neutral-500 font-mono">{{ total_opiniones }} comentario(s)</span>
+                </div>
+
+                {% if comentarios %}
+                    <div class="divide-y divide-neutral-200">
+                        {% for c in comentarios %}
+                        <article class="py-4 space-y-2">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="flex items-center gap-0.5 text-amber-500 text-xs">
+                                        {% for n in rango_estrellas %}
+                                            {% if c.calificacion >= n %}
+                                                <i class="fa-solid fa-star"></i>
+                                            {% else %}
+                                                <i class="fa-regular fa-star text-neutral-300"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                    <span class="text-xs font-bold text-[#1c1c1c]">
+                                        {{ c.usuario.first_name|default:c.usuario.username }}
+                                    </span>
+                                </div>
+                                <span class="text-[11px] text-neutral-400 font-mono">
+                                    {{ c.fecha|date:"d/m/Y" }}
+                                </span>
+                            </div>
+                            <p class="text-sm text-neutral-700 leading-relaxed">
+                                {{ c.comentario }}
+                            </p>
+                        </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-8 text-xs text-neutral-500">
+                        Aún no hay opiniones para este producto. ¡Sé el primero en dejar la tuya!
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#222222] text-neutral-400 py-6 text-center text-xs">
+        &copy; 2026 Culto Fútbol 5F. Todos los derechos reservados.
+    </footer>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const nombreProducto = "{{ producto.nombre|escapejs }}".toLowerCase();
+        const img1Param = params.get("img1") || params.get("imagen") || "{{ imagen_archivo|default:'' }}";
+
+        const esJerseyAmerica = nombreProducto.includes("américa") || nombreProducto.includes("america") || img1Param.toLowerCase().includes("america");
+        const esJerseyChivas = nombreProducto.includes("chivas") || img1Param.toLowerCase().includes("chivas");
+        const esJerseyBarca = nombreProducto.includes("barcelona") || nombreProducto.includes("barca") || img1Param.toLowerCase().includes("barca");
+        const esTachones = nombreProducto.includes("mercurial") || nombreProducto.includes("tachon") || img1Param.toLowerCase().includes("tachon");
+
+        const img1Final = img1Param || (esJerseyAmerica ? "jersey_america.jpg" : (esJerseyChivas ? "jersey_chivas.jpg" : (esJerseyBarca ? "jersey_barca.jpg" : (esTachones ? "tachones_nike.jpg" : ""))));
+        const rutaImagen = img1Final ? `/static/${img1Final}` : "";
+
+        const thumbImg = document.getElementById("thumb-img-1");
+        if (rutaImagen && thumbImg) {
+            thumbImg.src = rutaImagen;
+        }
+
+        const visorInicial = document.getElementById("visor-principal");
+        const fallbackInicial = document.getElementById("fallback-chip");
+        if (rutaImagen) {
+            visorInicial.src = rutaImagen;
+        } else {
+            visorInicial.classList.add("hidden");
+            fallbackInicial.classList.remove("hidden");
+        }
+
+        function seleccionarImagen() {
+            const visor = document.getElementById("visor-principal");
+            const fallback = document.getElementById("fallback-chip");
+
+            if (rutaImagen) {
+                fallback.classList.add("hidden");
+                visor.classList.remove("hidden");
+                visor.src = rutaImagen;
+            } else {
+                visor.classList.add("hidden");
+                fallback.classList.remove("hidden");
+            }
+        }
+    </script>
+
+</body>
+</html>

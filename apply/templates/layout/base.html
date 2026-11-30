@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Culto Fútbol 5F - Jerseys, Tachones y Cultura del Juego</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-[#f7f7f7] text-[#1c1c1c] font-sans min-h-screen flex flex-col justify-between selection:bg-[#c4a47c] selection:text-black">
+
+    <!-- Cinta superior -->
+    <div class="bg-[#c4a47c] text-white text-center text-[11px] tracking-[0.18em] uppercase py-1.5 font-semibold">
+        Culto Fútbol 5F · Tienda Oficial
+    </div>
+
+    <!-- Barra de navegación -->
+    <nav class="bg-[#222222] text-white shadow-xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex justify-between items-center gap-4">
+            <a href="{% url 'lista_productos' %}" class="border border-[#c4a47c] px-3.5 py-1 text-[#c4a47c] font-black text-xl tracking-[0.2em] uppercase hover:bg-[#c4a47c] hover:text-[#1c1c1c] transition shrink-0">
+                CULTO 5F
+            </a>
+            <ul class="flex items-center space-x-6 text-xs sm:text-sm font-semibold">
+                <li><a href="{% url 'lista_productos' %}" class="hover:text-[#c4a47c] transition">Inicio</a></li>
+                <li><a href="{% url 'nosotros' %}" class="hover:text-[#c4a47c] transition">Nosotros</a></li>
+                <li><a href="{% url 'forms' %}" class="hover:text-[#c4a47c] transition">Registro / Formulario</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Contenido dinámico principal -->
+    <main class="max-w-5xl mx-auto my-8 px-4 flex-grow w-full">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="bg-[#222222] text-neutral-400 text-center py-5 text-xs border-t border-neutral-800">
+        &copy; 2026 Culto Fútbol 5F - Todos los derechos reservados.
+    </footer>
+
+</body>
+</html>

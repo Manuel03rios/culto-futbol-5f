@@ -1,0 +1,915 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Culto Fútbol 5F · Jerseys, Tachones y Cultura del Juego</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-[#f7f7f7] text-[#1c1c1c] min-h-screen flex flex-col justify-between selection:bg-[#c4a47c] selection:text-black font-sans">
+
+    <!-- Cinta superior -->
+    <div class="bg-[#c4a47c] text-white text-center text-[11px] tracking-[0.18em] uppercase py-1.5 font-semibold">
+        <a href="{% url 'catalogo' %}" class="hover:underline">Ver todos los productos · Envíos a todo México</a>
+    </div>
+
+    <!-- Header principal oscuro -->
+    <header class="bg-[#222222] text-white sticky top-0 z-50 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
+
+            <div class="flex items-center justify-between w-full lg:w-auto gap-5">
+                <a href="{% url 'inicio' %}" class="border border-[#c4a47c] px-3.5 py-1 text-[#c4a47c] font-black text-xl tracking-[0.2em] uppercase hover:bg-[#c4a47c] hover:text-[#1c1c1c] transition shrink-0">
+                    CULTO 5F
+                </a>
+
+                <div class="hidden xl:flex items-center gap-1.5 text-xs text-neutral-300 shrink-0">
+                    <i class="fa-solid fa-location-dot text-[#c4a47c] text-sm"></i>
+                    <div class="leading-tight">
+                        <span class="text-[10px] text-neutral-400 block">Enviar a</span>
+                        <span class="font-semibold text-white">CP 89800</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buscador ovalado -->
+            <div class="w-full lg:flex-1 lg:max-w-xl">
+                <form action="{% url 'catalogo' %}" method="GET" class="w-full flex items-center bg-white rounded-full overflow-hidden px-3 py-1 shadow-inner">
+                    <i class="fa-solid fa-magnifying-glass text-neutral-400 text-xs ml-1"></i>
+                    <input
+                        type="text"
+                        name="q"
+                        value="{{ query|default:'' }}"
+                        placeholder="Buscar productos..."
+                        class="w-full bg-transparent px-3 py-1 text-xs text-[#1c1c1c] outline-none placeholder-neutral-400"
+                    >
+                    {% if query %}
+                    <button type="submit" class="text-[11px] font-bold text-[#222222] hover:text-[#c4a47c] px-2 cursor-pointer">
+                        Buscar
+                    </button>
+                    {% endif %}
+                </form>
+            </div>
+
+            <!-- Carrito y región -->
+            <div class="hidden md:flex items-center gap-4 shrink-0">
+                <a href="{% url 'carrito' %}" class="relative text-white hover:text-[#c4a47c] transition flex items-center gap-1.5 font-semibold text-xs">
+                    <i class="fa-solid fa-cart-shopping text-lg"></i>
+                    <span class="bg-red-600 text-white text-[10px] font-black min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">
+                        {{ carrito_total_items|default:cantidad_articulos|default:0 }}
+                    </span>
+                </a>
+                <span class="text-xs font-bold tracking-wider bg-neutral-800 border border-neutral-700 px-2.5 py-1 rounded text-[#c4a47c]">
+                    MX
+                </span>
+            </div>
+        </div>
+
+        <!-- Barra de categorías -->
+        <div class="bg-[#1b1b1b] border-t border-neutral-800 px-4 py-2 text-xs">
+            <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+
+                <nav id="menu-categorias" class="flex items-center gap-5 overflow-x-auto whitespace-nowrap no-scrollbar text-neutral-200 font-medium">
+                    <button type="button" data-menu-panel="panel-jerseys" class="menu-trigger hover:text-[#c4a47c] transition inline-flex items-center gap-1 cursor-pointer">
+                        <span>Jerseys</span>
+                        <span class="menu-arrow text-[10px]">▾</span>
+                    </button>
+                    <button type="button" data-menu-panel="panel-equipos" class="menu-trigger hover:text-[#c4a47c] transition inline-flex items-center gap-1 cursor-pointer">
+                        <span>Equipos</span>
+                        <span class="menu-arrow text-[10px]">▾</span>
+                    </button>
+                    <button type="button" data-menu-panel="panel-lifestyle" class="menu-trigger hover:text-[#c4a47c] transition inline-flex items-center gap-1 cursor-pointer">
+                        <span>Lifestyle</span>
+                        <span class="menu-arrow text-[10px]">▾</span>
+                    </button>
+                    <button type="button" data-menu-panel="panel-accesorios" class="menu-trigger hover:text-[#c4a47c] transition inline-flex items-center gap-1 cursor-pointer">
+                        <span>Accesorios</span>
+                        <span class="menu-arrow text-[10px]">▾</span>
+                    </button>
+                    <button type="button" data-menu-panel="panel-marcas" class="menu-trigger hover:text-[#c4a47c] transition inline-flex items-center gap-1 cursor-pointer">
+                        <span>Marcas</span>
+                        <span class="menu-arrow text-[10px]">▾</span>
+                    </button>
+                    <button type="button" data-menu-panel="panel-ninos" class="menu-trigger hover:text-[#c4a47c] transition inline-flex items-center gap-1 cursor-pointer">
+                        <span>Niños</span>
+                        <span class="menu-arrow text-[10px]">▾</span>
+                    </button>
+                    <span class="text-neutral-600">|</span>
+                    <a href="#promociones" class="text-[#e53935] hover:text-red-400 font-bold transition">Rebajas</a>
+                </nav>
+
+                <div class="flex items-center gap-4 text-neutral-300 whitespace-nowrap">
+                    {% if user.is_authenticated %}
+                        <div class="relative group py-0.5">
+                            <a href="{% url 'usuario' %}" class="hover:text-[#c4a47c] transition flex items-center gap-1.5 text-[#c4a47c] font-semibold cursor-pointer">
+                                <i class="fa-solid fa-circle-user"></i> Hola, {{ user.first_name|default:user.username }}
+                                <i class="fa-solid fa-chevron-down text-[10px] text-neutral-400 group-hover:rotate-180 transition-transform"></i>
+                            </a>
+
+                            <div class="absolute right-0 mt-1 w-48 bg-[#222222] border border-neutral-700 rounded-xl shadow-2xl py-2 hidden group-hover:block z-50">
+                                <a href="{% url 'usuario' %}" class="flex items-center gap-2.5 px-4 py-2 text-xs text-neutral-200 hover:bg-neutral-800 hover:text-[#c4a47c] transition">
+                                    <i class="fa-solid fa-user-gear text-[#c4a47c]"></i> Mi Perfil y Datos
+                                </a>
+                                <a href="{% url 'ficha' %}" class="flex items-center gap-2.5 px-4 py-2 text-xs text-neutral-200 hover:bg-neutral-800 hover:text-[#c4a47c] transition">
+                                    <i class="fa-solid fa-bag-shopping text-[#c4a47c]"></i> Mis Compras
+                                </a>
+                                <div class="border-t border-neutral-800 my-1"></div>
+                                <form method="POST" action="{% url 'logout' %}" class="w-full">
+                                    {% csrf_token %}
+                                    <button type="submit" class="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-red-400 hover:bg-red-500/10 transition font-semibold text-left cursor-pointer">
+                                        <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'usuario' %}?action=registro" class="hover:text-[#c4a47c] transition">Crear una cuenta</a>
+                        <span class="text-neutral-600">|</span>
+                        <a href="{% url 'usuario' %}?action=login" class="hover:text-[#c4a47c] transition">Iniciar sesión</a>
+                    {% endif %}
+
+                    <a href="{% url 'ficha' %}" class="hover:text-[#c4a47c] transition hidden sm:inline">Ficha de Pago</a>
+
+                    <a href="{% url 'carrito' %}" class="text-white hover:text-[#c4a47c] transition flex items-center gap-1 font-semibold md:hidden">
+                        <i class="fa-solid fa-cart-shopping text-[#c4a47c] text-sm"></i>
+                        <span class="bg-red-600 text-white text-[10px] font-black min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">
+                            {{ carrito_total_items|default:cantidad_articulos|default:0 }}
+                        </span>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Mini barra desplegable interactiva -->
+        <div id="subbarra-desplegable" class="hidden bg-[#333130] border-t border-neutral-700/70 text-white shadow-2xl">
+            <div class="max-w-7xl mx-auto px-6 py-5">
+
+                <!-- Panel Equipos -->
+                <div id="panel-equipos" class="menu-panel hidden space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-[#c4a47c]">Equipos</h3>
+                        <button type="button" class="cerrar-subbarra text-xs text-neutral-300 hover:text-white cursor-pointer">✕ Cerrar</button>
+                    </div>
+                    <div class="flex flex-col items-start space-y-2 text-sm text-neutral-200">
+                        <a href="{% url 'catalogo' %}?tipo=jersey&equipo=Am%C3%A9rica" class="hover:text-[#c4a47c] transition">América</a>
+                        <a href="{% url 'catalogo' %}?tipo=jersey&equipo=Chivas" class="hover:text-[#c4a47c] transition">Chivas</a>
+                        <a href="{% url 'catalogo' %}?tipo=jersey&equipo=Cruz%20Azul" class="hover:text-[#c4a47c] transition">Cruz Azul</a>
+                        <a href="{% url 'catalogo' %}?tipo=jersey&equipo=Real%20Madrid" class="hover:text-[#c4a47c] transition">Real Madrid</a>
+                        <a href="{% url 'catalogo' %}?tipo=jersey&equipo=Barcelona" class="hover:text-[#c4a47c] transition">Barcelona</a>
+                        <a href="{% url 'catalogo' %}?tipo=jersey" class="hover:text-[#c4a47c] transition text-neutral-300">Ver todas las jerseys</a>
+                    </div>
+                </div>
+
+                <!-- Panel Jerseys -->
+                <div id="panel-jerseys" class="menu-panel hidden space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-[#c4a47c]">Jerseys por Equipo</h3>
+                        <button type="button" class="cerrar-subbarra text-xs text-neutral-300 hover:text-white cursor-pointer">✕ Cerrar</button>
+                    </div>
+                    <div class="flex flex-col items-start space-y-2 text-sm text-neutral-200">
+                        <a href="{% url 'catalogo' %}?tipo=jersey&equipo=Am%C3%A9rica" class="hover:text-[#c4a47c] transition">Jersey Club América</a>
+                        <a href="{% url 'catalogo' %}?tipo=jersey&equipo=Chivas" class="hover:text-[#c4a47c] transition">Jersey Chivas</a>
+                        <a href="{% url 'catalogo' %}?tipo=jersey&equipo=Cruz%20Azul" class="hover:text-[#c4a47c] transition">Jersey Cruz Azul</a>
+                        <a href="{% url 'catalogo' %}?tipo=jersey&equipo=Real%20Madrid" class="hover:text-[#c4a47c] transition">Jersey Real Madrid</a>
+                        <a href="{% url 'catalogo' %}?tipo=jersey&equipo=Barcelona" class="hover:text-[#c4a47c] transition">Jersey FC Barcelona</a>
+                        <a href="{% url 'catalogo' %}?tipo=jersey" class="hover:text-[#c4a47c] transition text-neutral-300">Ver todas las jerseys</a>
+                    </div>
+                </div>
+
+                <!-- Panel Lifestyle -->
+                <div id="panel-lifestyle" class="menu-panel hidden space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-[#c4a47c]">Lifestyle</h3>
+                        <button type="button" class="cerrar-subbarra text-xs text-neutral-300 hover:text-white cursor-pointer">✕ Cerrar</button>
+                    </div>
+                    <div class="flex flex-col items-start space-y-2 text-sm text-neutral-200">
+                        <a href="{% url 'catalogo' %}?q=Sudadera" class="hover:text-[#c4a47c] transition">Sudaderas</a>
+                        <a href="{% url 'catalogo' %}?q=Gorra" class="hover:text-[#c4a47c] transition">Gorras</a>
+                        <a href="{% url 'catalogo' %}?q=Lifestyle" class="hover:text-[#c4a47c] transition">Tenis Lifestyle</a>
+                        <a href="{% url 'catalogo' %}" class="hover:text-[#c4a47c] transition text-neutral-300">Ver todo</a>
+                    </div>
+                </div>
+
+                <!-- Panel Accesorios -->
+                <div id="panel-accesorios" class="menu-panel hidden space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-[#c4a47c]">Accesorios</h3>
+                        <button type="button" class="cerrar-subbarra text-xs text-neutral-300 hover:text-white cursor-pointer">✕ Cerrar</button>
+                    </div>
+                    <div class="flex flex-col items-start space-y-2 text-sm text-neutral-200">
+                        <a href="{% url 'catalogo' %}?tipo=balon" class="hover:text-[#c4a47c] transition">Balones</a>
+                        <a href="{% url 'catalogo' %}?q=guante" class="hover:text-[#c4a47c] transition">Guantes de portero</a>
+                        <a href="{% url 'catalogo' %}?q=Espinilleras" class="hover:text-[#c4a47c] transition">Espinilleras</a>
+                        <a href="{% url 'catalogo' %}?q=accesorio" class="hover:text-[#c4a47c] transition text-neutral-300">Ver todo</a>
+                    </div>
+                </div>
+
+                <!-- Panel Marcas -->
+                <div id="panel-marcas" class="menu-panel hidden space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-[#c4a47c]">Marcas</h3>
+                        <button type="button" class="cerrar-subbarra text-xs text-neutral-300 hover:text-white cursor-pointer">✕ Cerrar</button>
+                    </div>
+                    <div class="flex flex-col items-start space-y-2 text-sm text-neutral-200">
+                        <a href="{% url 'catalogo_marca' 'Adidas' %}" class="hover:text-[#c4a47c] transition">Adidas</a>
+                        <a href="{% url 'catalogo_marca' 'Nike' %}" class="hover:text-[#c4a47c] transition">Nike</a>
+                        <a href="{% url 'catalogo_marca' 'Puma' %}" class="hover:text-[#c4a47c] transition">Puma</a>
+                        <a href="{% url 'catalogo_marca' 'Pirma' %}" class="hover:text-[#c4a47c] transition">Pirma</a>
+                        <a href="{% url 'catalogo_marca' 'Charly' %}" class="hover:text-[#c4a47c] transition">Charly</a>
+                        <a href="{% url 'catalogo_marca' 'New Balance' %}" class="hover:text-[#c4a47c] transition">New Balance</a>
+                    </div>
+                </div>
+
+                <!-- Panel Niños -->
+                <div id="panel-ninos" class="menu-panel hidden space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-[#c4a47c]">Niños</h3>
+                        <button type="button" class="cerrar-subbarra text-xs text-neutral-300 hover:text-white cursor-pointer">✕ Cerrar</button>
+                    </div>
+                    <div class="flex flex-col items-start space-y-2 text-sm text-neutral-200">
+                        <a href="{% url 'catalogo' %}?tipo=jersey" class="hover:text-[#c4a47c] transition">Jerseys Infantiles</a>
+                        <a href="{% url 'catalogo' %}?q=tachon" class="hover:text-[#c4a47c] transition">Tachones Infantiles</a>
+                        <a href="{% url 'catalogo' %}?tipo=balon" class="hover:text-[#c4a47c] transition">Balones</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow w-full">
+
+        <!-- Banner Hero principal con carrusel automático -->
+        <section class="max-w-7xl mx-auto px-4 pt-5 pb-3">
+            <div id="hero-carousel" class="relative overflow-hidden bg-[#1a1a1a] text-white shadow-xl min-h-[340px] md:min-h-[400px] flex items-center rounded-xl">
+
+                <!-- Slide 1 -->
+                <div class="hero-slide absolute inset-0 w-full h-full flex items-center transition-opacity duration-500 opacity-100 z-10" data-index="0">
+                    <div class="absolute inset-0 grid grid-cols-3 w-full h-full">
+                        <div class="relative h-full overflow-hidden">
+                            <img src="{% static 'Harry.jpe' %}" alt="Harry" class="w-full h-full object-cover object-top">
+                            <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/20"></div>
+                        </div>
+                        <div class="relative h-full overflow-hidden border-x border-white/10">
+                            <img src="{% static 'Lamin.webp' %}" alt="Lamin" class="w-full h-full object-cover object-top">
+                            <div class="absolute inset-0 bg-black/30"></div>
+                        </div>
+                        <div class="relative h-full overflow-hidden">
+                            <img src="{% static 'Mbappe.webp' %}" alt="Mbappe" class="w-full h-full object-cover object-top">
+                            <div class="absolute inset-0 bg-gradient-to-l from-black/60 via-black/25 to-black/20"></div>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 w-full p-6 md:p-12">
+                        <div class="max-w-xl space-y-3">
+                            <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-white leading-tight drop-shadow">
+                                Culto Edición Especial
+                            </h1>
+                            <p class="text-sm md:text-base text-neutral-100 max-w-md drop-shadow">
+                                Reediciones de temporada, jerseys de colección y calzado para dentro y fuera de la cancha.
+                            </p>
+                            <div class="pt-3">
+                                <a href="{% url 'catalogo' %}" class="inline-block bg-[#f2c48d] hover:bg-[#e5b377] text-[#1c1c1c] font-bold text-xs md:text-sm px-7 py-2.5 rounded-full shadow-lg transition">
+                                    Comprar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 2 -->
+                <div class="hero-slide absolute inset-0 w-full h-full flex items-center transition-opacity duration-500 opacity-0 pointer-events-none z-0" data-index="1">
+                    <div class="absolute inset-0 grid grid-cols-3 w-full h-full">
+                        <div class="relative h-full overflow-hidden">
+                            <img src="{% static 'Messi.webp' %}" alt="Messi" class="w-full h-full object-cover object-top">
+                            <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/20"></div>
+                        </div>
+                        <div class="relative h-full overflow-hidden border-x border-white/10">
+                            <img src="{% static 'Quiñones.webp' %}" alt="Quiñones" class="w-full h-full object-cover object-top">
+                            <div class="absolute inset-0 bg-black/30"></div>
+                        </div>
+                        <div class="relative h-full overflow-hidden">
+                            <img src="{% static 'Ronaldo.webp' %}" alt="Ronaldo" class="w-full h-full object-cover object-top">
+                            <div class="absolute inset-0 bg-gradient-to-l from-black/60 via-black/25 to-black/20"></div>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 w-full p-6 md:p-12">
+                        <div class="max-w-xl space-y-3">
+                            <span class="text-[11px] font-mono uppercase tracking-widest text-[#f2c48d] font-bold drop-shadow">Temporada 26/27</span>
+                            <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight text-white leading-tight drop-shadow">
+                                Jerseys de Club y Selección
+                            </h2>
+                            <p class="text-sm md:text-base text-neutral-100 max-w-md drop-shadow">
+                                Encuentra las equipaciones oficiales de Liga MX, ligas europeas y selecciones nacionales.
+                            </p>
+                            <div class="pt-3">
+                                <a href="{% url 'catalogo' %}?tipo=jersey" class="inline-block bg-[#f2c48d] hover:bg-[#e5b377] text-[#1c1c1c] font-bold text-xs md:text-sm px-7 py-2.5 rounded-full shadow-lg transition">
+                                    Ver Jerseys
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 3 -->
+                <div class="hero-slide absolute inset-0 w-full h-full flex items-center transition-opacity duration-500 opacity-0 pointer-events-none z-0" data-index="2">
+                    <div class="absolute inset-0 grid grid-cols-3 w-full h-full">
+                        <div class="relative h-full overflow-hidden">
+                            <img src="{% static 'belingam.webp' %}" alt="Bellingham" class="w-full h-full object-cover object-top">
+                            <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/20"></div>
+                        </div>
+                        <div class="relative h-full overflow-hidden border-x border-white/10">
+                            <img src="{% static 'haland.webp' %}" alt="Haaland" class="w-full h-full object-cover object-top">
+                            <div class="absolute inset-0 bg-black/30"></div>
+                        </div>
+                        <div class="relative h-full overflow-hidden">
+                            <img src="{% static 'Tachones.webp' %}" alt="Tachones" class="w-full h-full object-cover object-center">
+                            <div class="absolute inset-0 bg-gradient-to-l from-black/60 via-black/25 to-black/20"></div>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 w-full p-6 md:p-12">
+                        <div class="max-w-xl space-y-3">
+                            <span class="text-[11px] font-mono uppercase tracking-widest text-[#f2c48d] font-bold drop-shadow">Suelas FG, TF e IT</span>
+                            <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight text-white leading-tight drop-shadow">
+                                Tachones para Cada Cancha
+                            </h2>
+                            <p class="text-sm md:text-base text-neutral-100 max-w-md drop-shadow">
+                                Modelos Nike, Adidas y Puma listos para pasto natural, sintético o fútbol rápido.
+                            </p>
+                            <div class="pt-3">
+                                <a href="{% url 'catalogo' %}?q=tachon" class="inline-block bg-[#f2c48d] hover:bg-[#e5b377] text-[#1c1c1c] font-bold text-xs md:text-sm px-7 py-2.5 rounded-full shadow-lg transition">
+                                    Ver Tachones
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 4 -->
+                <div class="hero-slide absolute inset-0 w-full h-full flex items-center transition-opacity duration-500 opacity-0 pointer-events-none z-0" data-index="3">
+                    <div class="absolute inset-0 grid grid-cols-3 w-full h-full">
+                        <div class="relative h-full overflow-hidden">
+                            <img src="{% static 'Donaruma.jpg' %}" alt="Donnarumma" class="w-full h-full object-cover object-top">
+                            <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/20"></div>
+                        </div>
+                        <div class="relative h-full overflow-hidden border-x border-white/10">
+                            <img src="{% static 'Guantes.webp' %}" alt="Guantes" class="w-full h-full object-cover object-center">
+                            <div class="absolute inset-0 bg-black/30"></div>
+                        </div>
+                        <div class="relative h-full overflow-hidden">
+                            <img src="{% static 'Balon.webp' %}" alt="Balón" class="w-full h-full object-cover object-center">
+                            <div class="absolute inset-0 bg-gradient-to-l from-black/60 via-black/25 to-black/20"></div>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 w-full p-6 md:p-12">
+                        <div class="max-w-xl space-y-3">
+                            <span class="text-[11px] font-mono uppercase tracking-widest text-[#f2c48d] font-bold drop-shadow">Equipamiento Completo</span>
+                            <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight text-white leading-tight drop-shadow">
+                                Balones, Guantes y Más
+                            </h2>
+                            <p class="text-sm md:text-base text-neutral-100 max-w-md drop-shadow">
+                                Todo lo que necesitas para entrenar o armar la reta con tus amigos.
+                            </p>
+                            <div class="pt-3">
+                                <a href="{% url 'catalogo' %}?tipo=balon" class="inline-block bg-[#f2c48d] hover:bg-[#e5b377] text-[#1c1c1c] font-bold text-xs md:text-sm px-7 py-2.5 rounded-full shadow-lg transition">
+                                    Explorar Todo
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 5 -->
+                <div class="hero-slide absolute inset-0 w-full h-full flex items-center transition-opacity duration-500 opacity-0 pointer-events-none z-0" data-index="4">
+                    <div class="absolute inset-0 grid grid-cols-3 w-full h-full">
+                        <div class="relative h-full overflow-hidden">
+                            <img src="{% static 'Barcelona.webp' %}" alt="Barcelona" class="w-full h-full object-cover object-top">
+                            <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/20"></div>
+                        </div>
+                        <div class="relative h-full overflow-hidden border-x border-white/10">
+                            <img src="{% static 'Seleccion1.webp' %}" alt="Selección" class="w-full h-full object-cover object-top">
+                            <div class="absolute inset-0 bg-black/30"></div>
+                        </div>
+                        <div class="relative h-full overflow-hidden">
+                            <img src="{% static 'PSG.webp' %}" alt="PSG" class="w-full h-full object-cover object-top">
+                            <div class="absolute inset-0 bg-gradient-to-l from-black/60 via-black/25 to-black/20"></div>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 w-full p-6 md:p-12">
+                        <div class="max-w-xl space-y-3">
+                            <span class="text-[11px] font-mono uppercase tracking-widest text-[#f2c48d] font-bold drop-shadow">Rebajas Especiales</span>
+                            <h2 class="text-3xl md:text-5xl font-extrabold tracking-tight text-white leading-tight drop-shadow">
+                                Hasta 60% OFF en Selección
+                            </h2>
+                            <p class="text-sm md:text-base text-neutral-100 max-w-md drop-shadow">
+                                Aprovecha descuentos en calzado, textil y accesorios seleccionados dentro de Culto Fútbol 5F.
+                            </p>
+                            <div class="pt-3">
+                                <a href="#promociones" class="inline-block bg-[#f2c48d] hover:bg-[#e5b377] text-[#1c1c1c] font-bold text-xs md:text-sm px-7 py-2.5 rounded-full shadow-lg transition">
+                                    Ver Promociones
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Barra indicadora animada -->
+            <div id="carousel-indicators" class="flex items-center justify-center gap-2.5 pt-4">
+                <button type="button" data-slide-to="0" aria-label="Slide 1" class="carousel-dot h-2.5 w-14 rounded-full bg-[#f2c48d] transition-all duration-300 cursor-pointer"></button>
+                <button type="button" data-slide-to="1" aria-label="Slide 2" class="carousel-dot h-2.5 w-3.5 rounded-full bg-neutral-500/70 hover:bg-neutral-400 transition-all duration-300 cursor-pointer"></button>
+                <button type="button" data-slide-to="2" aria-label="Slide 3" class="carousel-dot h-2.5 w-3.5 rounded-full bg-neutral-500/70 hover:bg-neutral-400 transition-all duration-300 cursor-pointer"></button>
+                <button type="button" data-slide-to="3" aria-label="Slide 4" class="carousel-dot h-2.5 w-3.5 rounded-full bg-neutral-500/70 hover:bg-neutral-400 transition-all duration-300 cursor-pointer"></button>
+                <button type="button" data-slide-to="4" aria-label="Slide 5" class="carousel-dot h-2.5 w-3.5 rounded-full bg-neutral-500/70 hover:bg-neutral-400 transition-all duration-300 cursor-pointer"></button>
+            </div>
+        </section>
+
+        <!-- Resultados de búsqueda -->
+        {% if productos_busqueda is not None %}
+        <section class="max-w-7xl mx-auto px-4 pt-8">
+            <div class="bg-white border border-neutral-200 rounded-xl p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <span class="text-[10px] font-mono uppercase text-[#b39368] font-bold">Resultados filtrados</span>
+                        <h2 class="text-xl font-extrabold text-[#1c1c1c] mt-0.5">
+                            {% if query %}Resultados para "{{ query }}"{% else %}Productos encontrados{% endif %}
+                        </h2>
+                    </div>
+                    <a href="{% url 'inicio' %}" class="text-xs text-neutral-500 hover:text-black underline">Limpiar filtro</a>
+                </div>
+
+                {% if productos_busqueda %}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        {% for prod in productos_busqueda %}
+                        <div class="bg-white border border-neutral-200 rounded-lg p-4 flex flex-col justify-between">
+                            <div>
+                                <span class="text-[10px] font-mono uppercase text-neutral-500">{{ prod.marca }}</span>
+                                <h3 class="text-sm font-bold text-[#1c1c1c] mt-1">
+                                    <a href="{% url 'detalle_producto' prod.id %}" class="hover:text-[#b39368] transition">
+                                        {{ prod.nombre }}
+                                    </a>
+                                </h3>
+                                <p class="text-xs text-neutral-500 mt-1 line-clamp-2">{{ prod.descripcion }}</p>
+                                <p class="text-lg font-black text-[#1c1c1c] mt-3">${{ prod.precio|floatformat:2 }} <span class="text-xs text-neutral-500 font-normal">MXN</span></p>
+                            </div>
+                            <div class="mt-4 space-y-2">
+                                <a href="{% url 'detalle_producto' prod.id %}" class="w-full block text-center bg-neutral-100 hover:bg-neutral-200 text-[#1c1c1c] font-semibold text-xs py-1.5 rounded transition">
+                                    Ver producto
+                                </a>
+                                <form action="{% url 'agregar_al_carrito' %}" method="POST">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="nombre" value="{{ prod.nombre }}">
+                                    <input type="hidden" name="precio" value="{{ prod.precio }}">
+                                    <button type="submit" class="w-full bg-[#222222] hover:bg-black text-white font-bold text-xs py-2 rounded transition cursor-pointer">
+                                        <i class="fa-solid fa-cart-plus"></i> Añadir al carrito
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-xs text-neutral-500">No se encontraron productos registrados en la base de datos con ese criterio.</p>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Bloques Hombres / Mujeres / Niños -->
+        <section id="genero" class="bg-[#383635] py-8 mt-8">
+            <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="relative rounded-lg overflow-hidden bg-gradient-to-b from-amber-900/40 to-black min-h-[280px] flex flex-col items-center justify-end p-6 text-center shadow-lg">
+                    <i class="fa-solid fa-person text-6xl text-[#f2c48d]/40 mb-6"></i>
+                    <h3 class="text-white text-xl font-black tracking-wider uppercase mb-3">HOMBRES</h3>
+                    <a href="{% url 'catalogo' %}" class="bg-white hover:bg-[#f2c48d] text-[#1c1c1c] font-semibold text-xs px-6 py-2 rounded-full transition">
+                        Comprar
+                    </a>
+                </div>
+
+                <div class="relative rounded-lg overflow-hidden bg-gradient-to-b from-purple-900/40 to-black min-h-[280px] flex flex-col items-center justify-end p-6 text-center shadow-lg">
+                    <i class="fa-solid fa-person-dress text-6xl text-[#f2c48d]/40 mb-6"></i>
+                    <h3 class="text-white text-xl font-black tracking-wider uppercase mb-3">MUJERES</h3>
+                    <a href="{% url 'catalogo' %}" class="bg-white hover:bg-[#f2c48d] text-[#1c1c1c] font-semibold text-xs px-6 py-2 rounded-full transition">
+                        Comprar
+                    </a>
+                </div>
+
+                <div class="relative rounded-lg overflow-hidden bg-gradient-to-b from-blue-900/40 to-black min-h-[280px] flex flex-col items-center justify-end p-6 text-center shadow-lg">
+                    <i class="fa-solid fa-child text-6xl text-[#f2c48d]/40 mb-6"></i>
+                    <h3 class="text-white text-xl font-black tracking-wider uppercase mb-3">NIÑOS</h3>
+                    <a href="{% url 'catalogo' %}" class="bg-white hover:bg-[#f2c48d] text-[#1c1c1c] font-semibold text-xs px-6 py-2 rounded-full transition">
+                        Comprar
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Marcas principales y secundarias -->
+        <section id="marcas" class="max-w-7xl mx-auto px-4 py-10 space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                <a href="{% url 'catalogo_marca' 'Adidas' %}" class="group block">
+                    <div class="relative h-44 rounded-xl bg-[#252822] overflow-hidden flex items-center justify-center text-white text-3xl font-black tracking-widest group-hover:scale-[1.01] transition shadow">
+                        <img src="{% static 'Adidas.jpe' %}" alt="Adidas" class="absolute inset-0 w-full h-full object-cover object-center opacity-65 group-hover:opacity-75 transition">
+                        <div class="relative z-10 w-full h-full bg-black/45 flex items-center justify-center drop-shadow">
+                            ADIDAS
+                        </div>
+                    </div>
+                    <p class="mt-2.5 text-xs font-extrabold tracking-wider uppercase text-[#1c1c1c]">ADIDAS</p>
+                </a>
+
+                <a href="{% url 'catalogo_marca' 'Nike' %}" class="group block">
+                    <div class="relative h-44 rounded-xl bg-neutral-200 overflow-hidden flex items-center justify-center text-white text-3xl font-black tracking-widest group-hover:scale-[1.01] transition shadow">
+                        <img src="{% static 'Nike.png' %}" alt="Nike" class="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition duration-300">
+                        <div class="relative z-10 w-full h-full bg-gradient-to-t from-black/75 via-black/30 to-black/15 flex items-center justify-center drop-shadow-md">
+                            NIKE
+                        </div>
+                    </div>
+                    <p class="mt-2.5 text-xs font-extrabold tracking-wider uppercase text-[#1c1c1c]">NIKE</p>
+                </a>
+
+                <a href="{% url 'catalogo_marca' 'Puma' %}" class="group block">
+                    <div class="relative h-44 rounded-xl bg-[#2c1919] overflow-hidden flex items-center justify-center text-white text-3xl font-black tracking-widest group-hover:scale-[1.01] transition shadow">
+                        <img src="{% static 'puma.webp' %}" alt="Puma" class="absolute inset-0 w-full h-full object-cover object-center opacity-65 group-hover:opacity-75 transition">
+                        <div class="relative z-10 w-full h-full bg-black/45 flex items-center justify-center drop-shadow">
+                            PUMA
+                        </div>
+                    </div>
+                    <p class="mt-2.5 text-xs font-extrabold tracking-wider uppercase text-[#1c1c1c]">PUMA</p>
+                </a>
+            </div>
+        </section>
+
+        <!-- Promociones -->
+        <section id="promociones" class="max-w-7xl mx-auto px-4 pb-10">
+            <h2 class="text-2xl font-extrabold text-[#2c2c2c] mb-5">Promociones</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="flex flex-col items-center">
+                    <div class="relative w-full h-56 rounded-2xl bg-[#c92a37] overflow-hidden text-white flex flex-col items-center justify-center p-6 text-center shadow group">
+                        <img src="{% static 'Tachones.webp' %}" alt="Calzado en rebaja" class="absolute inset-0 w-full h-full object-cover object-center opacity-45 group-hover:scale-105 transition duration-300">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#8f1620]/85 via-[#c92a37]/65 to-[#c92a37]/50"></div>
+                        <div class="relative z-10 flex flex-col items-center">
+                            <span class="text-3xl font-black tracking-wide uppercase drop-shadow">CALZADO</span>
+                            <span class="text-sm font-bold tracking-widest uppercase mt-1 drop-shadow">EN REBAJA</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-neutral-700 mt-3">Hasta 60% OFF en selección de producto*</p>
+                    <a href="{% url 'catalogo' %}?q=tachon" class="mt-2 bg-[#f2c48d] hover:bg-[#e5b377] text-[#1c1c1c] font-bold text-xs px-6 py-1.5 rounded-full transition">
+                        Comprar
+                    </a>
+                </div>
+
+                <div class="flex flex-col items-center">
+                    <div class="relative w-full h-56 rounded-2xl bg-[#c92a37] overflow-hidden text-white flex flex-col items-center justify-center p-6 text-center shadow group">
+                        <img src="{% static 'Barcelona.webp' %}" alt="Textil en rebaja" class="absolute inset-0 w-full h-full object-cover object-top opacity-45 group-hover:scale-105 transition duration-300">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#8f1620]/85 via-[#c92a37]/65 to-[#c92a37]/50"></div>
+                        <div class="relative z-10 flex flex-col items-center">
+                            <span class="text-3xl font-black tracking-wide uppercase drop-shadow">TEXTIL</span>
+                            <span class="text-sm font-bold tracking-widest uppercase mt-1 drop-shadow">EN REBAJA</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-neutral-700 mt-3">Hasta 60% OFF en selección de producto*</p>
+                    <a href="{% url 'catalogo' %}?tipo=jersey" class="mt-2 bg-[#f2c48d] hover:bg-[#e5b377] text-[#1c1c1c] font-bold text-xs px-6 py-1.5 rounded-full transition">
+                        Comprar
+                    </a>
+                </div>
+
+                <div class="flex flex-col items-center">
+                    <div class="relative w-full h-56 rounded-2xl bg-[#c92a37] overflow-hidden text-white flex flex-col items-center justify-center p-6 text-center shadow group">
+                        <img src="{% static 'Balon.webp' %}" alt="Accesorios en rebaja" class="absolute inset-0 w-full h-full object-cover object-center opacity-45 group-hover:scale-105 transition duration-300">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#8f1620]/85 via-[#c92a37]/65 to-[#c92a37]/50"></div>
+                        <div class="relative z-10 flex flex-col items-center">
+                            <span class="text-3xl font-black tracking-wide uppercase drop-shadow">ACCESORIOS</span>
+                            <span class="text-sm font-bold tracking-widest uppercase mt-1 drop-shadow">EN REBAJA</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-neutral-700 mt-3">Hasta 60% OFF en selección de producto*</p>
+                    <a href="{% url 'catalogo' %}?tipo=balon" class="mt-2 bg-[#f2c48d] hover:bg-[#e5b377] text-[#1c1c1c] font-bold text-xs px-6 py-1.5 rounded-full transition">
+                        Comprar
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Populares -->
+        <section id="populares" class="bg-white py-10 border-t border-neutral-200">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-extrabold text-[#2c2c2c]">Populares</h2>
+                    <a href="{% url 'catalogo' %}" class="text-xs font-semibold underline text-neutral-700 hover:text-black">Ver todo el catálogo →</a>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
+                    <!-- Producto 1 (América) -->
+                    <div class="flex flex-col justify-between">
+                        <div>
+                            <a href="{% url 'catalogo' %}?tipo=jersey&equipo=Am%C3%A9rica" class="block h-44 bg-neutral-50 rounded-lg flex items-center justify-center p-3 mb-3 overflow-hidden">
+                                <img src="{% static 'America4.jpg' %}" alt="Jersey Club América" class="max-h-36 object-contain">
+                            </a>
+                            <p class="text-[10px] tracking-wider uppercase text-neutral-500 font-semibold">ADIDAS -- HOMBRES</p>
+                            <a href="{% url 'catalogo' %}?tipo=jersey&equipo=Am%C3%A9rica" class="block text-xs text-neutral-800 hover:text-black mt-0.5 line-clamp-2 font-bold">
+                                Jersey adidas Club América 26/27 110 Aniversario
+                            </a>
+                            <p class="text-sm font-black text-[#1c1c1c] mt-1.5">$3,199.00</p>
+                        </div>
+                        <form action="{% url 'agregar_al_carrito' %}" method="POST" class="mt-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="nombre" value="Jersey adidas Club América 26/27 110 Aniversario">
+                            <input type="hidden" name="precio" value="3199.00">
+                            <button type="submit" class="w-full bg-[#222222] hover:bg-[#c4a47c] hover:text-black text-white font-bold text-xs py-1.5 rounded transition cursor-pointer">
+                                Añadir al Carrito
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Producto 2 (Chivas) -->
+                    <div class="flex flex-col justify-between">
+                        <div>
+                            <a href="{% url 'catalogo' %}?tipo=jersey&equipo=Chivas" class="block h-44 bg-neutral-50 rounded-lg flex items-center justify-center p-3 mb-3 overflow-hidden">
+                                <img src="{% static 'Chivas3.jpg' %}" alt="Jersey Chivas" class="max-h-36 object-contain">
+                            </a>
+                            <p class="text-[10px] tracking-wider uppercase text-neutral-500 font-semibold">NIKE -- HOMBRES</p>
+                            <a href="{% url 'catalogo' %}?tipo=jersey&equipo=Chivas" class="block text-xs text-neutral-800 hover:text-black mt-0.5 line-clamp-2 font-bold">
+                                Jersey Nike Chivas Tercero 26/27 Match
+                            </a>
+                            <p class="text-sm font-black text-[#1c1c1c] mt-1.5">$2,999.00</p>
+                        </div>
+                        <form action="{% url 'agregar_al_carrito' %}" method="POST" class="mt-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="nombre" value="Jersey Nike Chivas Tercero 26/27 Match">
+                            <input type="hidden" name="precio" value="2999.00">
+                            <button type="submit" class="w-full bg-[#222222] hover:bg-[#c4a47c] hover:text-black text-white font-bold text-xs py-1.5 rounded transition cursor-pointer">
+                                Añadir al Carrito
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Producto 3 (Barcelona) -->
+                    <div class="flex flex-col justify-between">
+                        <div>
+                            <a href="{% url 'catalogo' %}?tipo=jersey&equipo=Barcelona" class="block h-44 bg-neutral-50 rounded-lg flex items-center justify-center p-3 mb-3 overflow-hidden">
+                                <img src="{% static 'Barcelona5.jpg' %}" alt="Jersey Barcelona" class="max-h-36 object-contain">
+                            </a>
+                            <p class="text-[10px] tracking-wider uppercase text-neutral-500 font-semibold">NIKE -- HOMBRES</p>
+                            <a href="{% url 'catalogo' %}?tipo=jersey&equipo=Barcelona" class="block text-xs text-neutral-800 hover:text-black mt-0.5 line-clamp-2 font-bold">
+                                Jersey Nike FC Barcelona Visita 26/27 Match
+                            </a>
+                            <p class="text-sm font-black text-[#1c1c1c] mt-1.5">$2,999.00</p>
+                        </div>
+                        <form action="{% url 'agregar_al_carrito' %}" method="POST" class="mt-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="nombre" value="Jersey Nike FC Barcelona Visita 26/27 Match">
+                            <input type="hidden" name="precio" value="2999.00">
+                            <button type="submit" class="w-full bg-[#222222] hover:bg-[#c4a47c] hover:text-black text-white font-bold text-xs py-1.5 rounded transition cursor-pointer">
+                                Añadir al Carrito
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Producto 4 (Alemania) -->
+                    <div class="flex flex-col justify-between">
+                        <div>
+                            <a href="{% url 'catalogo' %}?tipo=jersey&equipo=Alemania" class="block h-44 bg-neutral-50 rounded-lg flex items-center justify-center p-3 mb-3 overflow-hidden">
+                                <img src="{% static 'Alemania3.webp' %}" alt="Jersey Alemania" class="max-h-36 object-contain">
+                            </a>
+                            <p class="text-[10px] tracking-wider uppercase text-neutral-500 font-semibold">ADIDAS -- HOMBRES</p>
+                            <a href="{% url 'catalogo' %}?tipo=jersey&equipo=Alemania" class="block text-xs text-neutral-800 hover:text-black mt-0.5 line-clamp-2 font-bold">
+                                Jersey adidas Selección de Alemania Tercero 26
+                            </a>
+                            <p class="text-sm font-black text-[#1c1c1c] mt-1.5">$1,999.00</p>
+                        </div>
+                        <form action="{% url 'agregar_al_carrito' %}" method="POST" class="mt-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="nombre" value="Jersey adidas Selección de Alemania Tercero 26">
+                            <input type="hidden" name="precio" value="1999.00">
+                            <button type="submit" class="w-full bg-[#222222] hover:bg-[#c4a47c] hover:text-black text-white font-bold text-xs py-1.5 rounded transition cursor-pointer">
+                                Añadir al Carrito
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Producto 5 (Tachones) -->
+                    <div class="flex flex-col justify-between">
+                        <div>
+                            <a href="{% url 'catalogo' %}?q=Mercurial" class="block h-44 bg-neutral-50 rounded-lg flex items-center justify-center p-3 mb-3 overflow-hidden">
+                                <img src="{% static 'Tachones2.webp' %}" alt="Nike Mercurial" class="max-h-36 object-contain">
+                            </a>
+                            <p class="text-[10px] tracking-wider uppercase text-neutral-500 font-semibold">NIKE -- HOMBRES</p>
+                            <a href="{% url 'catalogo' %}?q=Mercurial" class="block text-xs text-neutral-800 hover:text-black mt-0.5 line-clamp-2 font-bold">
+                                Tenis de Fútbol Nike Mercurial Superfly 11 Elite FG
+                            </a>
+                            <p class="text-sm font-black text-[#1c1c1c] mt-1.5">$7,599.00</p>
+                        </div>
+                        <form action="{% url 'agregar_al_carrito' %}" method="POST" class="mt-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="nombre" value="Tenis de Fútbol Nike Mercurial Superfly 11 Elite FG">
+                            <input type="hidden" name="precio" value="7599.00">
+                            <button type="submit" class="w-full bg-[#222222] hover:bg-[#c4a47c] hover:text-black text-white font-bold text-xs py-1.5 rounded transition cursor-pointer">
+                                Añadir al Carrito
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#222222] text-neutral-300 text-xs">
+        <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-2 md:grid-cols-6 gap-8">
+            <div class="col-span-2 md:col-span-1">
+                <div class="border border-[#c4a47c] px-3 py-1.5 text-[#c4a47c] font-black text-lg tracking-[0.2em] uppercase inline-block">
+                    CULTO
+                </div>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold uppercase tracking-wider mb-3">Comprar en línea</h4>
+                <ul class="space-y-1.5 text-neutral-400">
+                    <li><a href="{% url 'catalogo' %}" class="hover:text-white">Envío a todo México</a></li>
+                    <li><a href="{% url 'ficha' %}" class="hover:text-white">Centro de ayuda</a></li>
+                    <li><a href="{% url 'ficha' %}" class="hover:text-white">Seguridad</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold uppercase tracking-wider mb-3">Culto</h4>
+                <ul class="space-y-1.5 text-neutral-400">
+                    <li><a href="{% url 'inicio' %}" class="hover:text-white">Aviso de privacidad</a></li>
+                    <li><a href="{% url 'inicio' %}" class="hover:text-white">Términos y condiciones</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold uppercase tracking-wider mb-3">Pedidos</h4>
+                <ul class="space-y-1.5 text-neutral-400">
+                    <li><a href="{% url 'ficha' %}" class="hover:text-white">Estatus de tu pedido</a></li>
+                    <li><a href="{% url 'ficha' %}" class="hover:text-white">Ficha de Pago</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold uppercase tracking-wider mb-3">Mi cuenta</h4>
+                <ul class="space-y-1.5 text-neutral-400">
+                    <li><a href="{% url 'usuario' %}" class="hover:text-white">Mi perfil</a></li>
+                    <li><a href="{% url 'carrito' %}" class="hover:text-white">Ir al carrito</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold uppercase tracking-wider mb-3">Servicios</h4>
+                <ul class="space-y-1.5 text-neutral-400">
+                    <li><a href="{% url 'catalogo' %}?tipo=jersey" class="hover:text-white">Jerseys oficiales</a></li>
+                    <li><a href="{% url 'catalogo' %}?tipo=balon" class="hover:text-white">Balones y accesorios</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="border-t border-neutral-800">
+            <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4 text-[11px] text-neutral-400">
+                <p>&copy; 2026 Culto Futbol. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const triggers = Array.from(document.querySelectorAll(".menu-trigger"));
+            const subbarra = document.getElementById("subbarra-desplegable");
+            const panels = Array.from(document.querySelectorAll(".menu-panel"));
+            const closeButtons = Array.from(document.querySelectorAll(".cerrar-subbarra"));
+
+            let activePanelId = null;
+
+            function setArrow(trigger, open) {
+                const arrow = trigger.querySelector(".menu-arrow");
+                if (arrow) arrow.textContent = open ? "▴" : "▾";
+            }
+
+            function closeSubbarra() {
+                activePanelId = null;
+                if (subbarra) subbarra.classList.add("hidden");
+                panels.forEach((p) => p.classList.add("hidden"));
+                triggers.forEach((t) => {
+                    t.classList.remove("text-[#c4a47c]", "font-bold");
+                    setArrow(t, false);
+                });
+            }
+
+            triggers.forEach((trigger) => {
+                trigger.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    const targetId = trigger.getAttribute("data-menu-panel");
+                    if (!targetId || !subbarra) return;
+
+                    if (activePanelId === targetId) {
+                        closeSubbarra();
+                        return;
+                    }
+
+                    closeSubbarra();
+                    activePanelId = targetId;
+
+                    const targetPanel = document.getElementById(targetId);
+                    if (targetPanel) targetPanel.classList.remove("hidden");
+                    subbarra.classList.remove("hidden");
+                    trigger.classList.add("text-[#c4a47c]", "font-bold");
+                    setArrow(trigger, true);
+                });
+            });
+
+            closeButtons.forEach((btn) => {
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    closeSubbarra();
+                });
+            });
+
+            document.addEventListener("click", (e) => {
+                if (!subbarra || subbarra.classList.contains("hidden")) return;
+                const insideSubbarra = subbarra.contains(e.target);
+                const insideTrigger = e.target.closest(".menu-trigger");
+                if (!insideSubbarra && !insideTrigger) closeSubbarra();
+            });
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") closeSubbarra();
+            });
+        })();
+
+        (function () {
+            const carousel = document.getElementById("hero-carousel");
+            const slides = Array.from(document.querySelectorAll(".hero-slide"));
+            const dots = Array.from(document.querySelectorAll(".carousel-dot"));
+            if (!slides.length || !dots.length) return;
+
+            let currentIndex = 0;
+            const intervalMs = 4000;
+            let timer = null;
+
+            function showSlide(index) {
+                currentIndex = (index + slides.length) % slides.length;
+
+                slides.forEach((slide, i) => {
+                    const active = i === currentIndex;
+                    slide.classList.toggle("opacity-100", active);
+                    slide.classList.toggle("z-10", active);
+                    slide.classList.toggle("pointer-events-auto", active);
+                    slide.classList.toggle("opacity-0", !active);
+                    slide.classList.toggle("z-0", !active);
+                    slide.classList.toggle("pointer-events-none", !active);
+                });
+
+                dots.forEach((dot, i) => {
+                    const active = i === currentIndex;
+                    dot.classList.toggle("w-14", active);
+                    dot.classList.toggle("bg-[#f2c48d]", active);
+                    dot.classList.toggle("w-3.5", !active);
+                    dot.classList.toggle("bg-neutral-500/70", !active);
+                });
+            }
+
+            function startAutoplay() {
+                stopAutoplay();
+                timer = setInterval(() => {
+                    showSlide(currentIndex + 1);
+                }, intervalMs);
+            }
+
+            function stopAutoplay() {
+                if (timer) clearInterval(timer);
+            }
+
+            dots.forEach((dot, i) => {
+                dot.addEventListener("click", () => {
+                    showSlide(i);
+                    startAutoplay();
+                });
+            });
+
+            if (carousel) {
+                carousel.addEventListener("mouseenter", stopAutoplay);
+                carousel.addEventListener("mouseleave", startAutoplay);
+            }
+
+            showSlide(0);
+            startAutoplay();
+        })();
+    </script>
+
+</body>
+</html>

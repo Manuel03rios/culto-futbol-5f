@@ -1,0 +1,169 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Culto Fútbol 5F - Recibo y Ficha de Compra</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f7f7f7;
+            color: #1c1c1c;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen selection:bg-[#c4a47c] selection:text-black flex flex-col justify-between">
+
+    <!-- Cinta superior -->
+    <div class="bg-[#c4a47c] text-white text-center text-[11px] tracking-[0.18em] uppercase py-1.5 font-semibold">
+        Culto Fútbol 5F · Comprobante e Historial de Pedidos
+    </div>
+
+    <header class="bg-[#222222] text-white px-6 py-4 flex items-center justify-between shadow-xl sticky top-0 z-50">
+        <a href="{% url 'inicio' %}" class="border border-[#c4a47c] px-3.5 py-1 text-[#c4a47c] font-black text-xl tracking-[0.2em] uppercase hover:bg-[#c4a47c] hover:text-[#1c1c1c] transition">
+            CULTO 5F
+        </a>
+
+        <div class="flex items-center gap-5 text-xs font-medium">
+            <a href="{% url 'inicio' %}" class="text-neutral-200 hover:text-[#c4a47c] transition">Inicio</a>
+            <a href="{% url 'catalogo' %}" class="text-neutral-200 hover:text-[#c4a47c] transition">Catálogo</a>
+            <a href="{% url 'carrito' %}" class="text-neutral-200 hover:text-[#c4a47c] transition">Carrito</a>
+            {% if request.user.is_authenticated %}
+                <span class="text-[#c4a47c] font-bold">
+                    <i class="fa-solid fa-circle-user"></i> {{ request.user.first_name|default:request.user.username }}
+                </span>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto w-full px-6 py-10 flex-grow">
+
+        {% if ultima_compra %}
+      
+        <div class="bg-white border border-neutral-200 rounded-xl p-6 md:p-8 shadow-sm mb-10">
+            <div class="flex flex-wrap items-start justify-between gap-4 border-b border-neutral-200 pb-5">
+                <div>
+                    <span class="text-[11px] font-mono uppercase tracking-widest text-[#b39368] font-bold">
+                        TICKET / FICHA DE COMPRA // ORDEN #{{ ultima_compra.id }}
+                    </span>
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-[#1c1c1c] mt-1">
+                        Resumen de tu pedido
+                    </h1>
+                    <p class="text-xs text-neutral-600 mt-1">
+                        Registrada el {{ ultima_compra.fecha|date:"d/m/Y H:i" }} · Cliente: {{ request.user.first_name|default:request.user.username }}
+                    </p>
+                    {% if request.user.perfil %}
+                    <p class="text-xs text-neutral-600 mt-0.5">
+                        Envío a: {{ request.user.perfil.direccion }} (CP {{ request.user.perfil.codigo_postal }}) · Tel: {{ request.user.perfil.telefono }}
+                    </p>
+                    {% endif %}
+                    {% if request.user.email %}
+                    <p class="text-[11px] text-[#b39368] font-semibold mt-1">
+                        <i class="fa-solid fa-envelope-circle-check"></i> Recibo enviado a: {{ request.user.email }}
+                    </p>
+                    {% endif %}
+                </div>
+
+                <div class="flex flex-col items-end gap-3">
+                    <div class="text-right">
+                        <span class="text-[10px] text-neutral-500 uppercase font-mono block">TOTAL LIQUIDADO</span>
+                        <span class="text-2xl md:text-3xl font-black text-[#1c1c1c]">
+                            ${{ ultima_compra.total|floatformat:2 }} <span class="text-xs text-[#b39368] font-bold">MXN</span>
+                        </span>
+                    </div>
+                    <a
+                        href="{% url 'descargar_ticket' ultima_compra.id %}"
+                        class="bg-[#222222] hover:bg-[#c4a47c] hover:text-[#1c1c1c] text-white font-bold text-xs px-5 py-2.5 rounded-full transition flex items-center gap-2 shadow"
+                    >
+                        <i class="fa-solid fa-file-pdf"></i> Descargar Ticket PDF
+                    </a>
+                </div>
+            </div>
+
+            <div class="divide-y divide-neutral-200 my-6">
+                {% for det in ultima_compra.detalles.all %}
+                <div class="py-4 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-neutral-100 border border-neutral-200 rounded-lg flex items-center justify-center text-[#b39368]">
+                            <i class="fa-solid fa-shirt"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-neutral-500 font-mono uppercase block">ARTÍCULO // CONFIRMADO</span>
+                            <h3 class="text-sm font-bold text-[#1c1c1c]">{{ det.nombre_producto }}</h3>
+                            <p class="text-xs text-neutral-500 mt-0.5">
+                                Precio Unitario: ${{ det.precio_unitario|floatformat:2 }} MXN
+                            </p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="bg-neutral-100 border border-neutral-200 text-neutral-700 text-xs px-3 py-1 rounded-md font-mono inline-block mb-1">
+                            Cant: {{ det.cantidad }}
+                        </span>
+                        <p class="text-base font-bold text-[#1c1c1c]">
+                            ${% widthratio det.precio_unitario 1 det.cantidad %} MXN
+                        </p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="border-t border-neutral-200 pt-4 text-center text-xs text-neutral-500">
+                ¡Gracias por tu compra en Culto Fútbol 5F! Conserva este ticket como comprobante de tu pedido.
+            </div>
+        </div>
+        {% else %}
+        <div class="bg-white border border-neutral-200 rounded-xl p-10 text-center max-w-lg mx-auto shadow-sm">
+            <i class="fa-solid fa-receipt text-4xl text-[#c4a47c] mb-3"></i>
+            <h2 class="text-lg font-bold text-[#1c1c1c] mb-1">Aún no tienes compras registradas</h2>
+            <p class="text-xs text-neutral-500 mb-5">Visita el catálogo para realizar tu primer pedido.</p>
+            <a href="{% url 'catalogo' %}" class="bg-[#222222] hover:bg-[#c4a47c] hover:text-[#1c1c1c] text-white font-semibold px-6 py-2.5 rounded-full text-xs transition inline-block">
+                Ir al catálogo
+            </a>
+        </div>
+        {% endif %}
+
+        {% if compras %}
+        <section class="bg-white border border-neutral-200 rounded-xl p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-extrabold text-[#1c1c1c] flex items-center gap-2">
+                    <i class="fa-solid fa-receipt text-[#b39368]"></i> Mis Compras
+                </h2>
+                <span class="text-xs text-neutral-500 font-mono">{{ compras.count }} orden(es)</span>
+            </div>
+            <div class="space-y-3">
+                {% for c in compras %}
+                <div class="bg-neutral-50 border border-neutral-200 p-4 rounded-xl flex items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold text-[#b39368] font-mono">ORDEN #{{ c.id }}</span>
+                        <span class="ml-2 bg-[#f2c48d]/40 border border-[#c4a47c] text-[#1c1c1c] text-[10px] px-2.5 py-0.5 rounded-full uppercase font-mono font-bold">
+                            COMPLETADA
+                        </span>
+                        <p class="text-xs text-neutral-500 mt-1">{{ c.fecha|date:"d/m/Y H:i" }} · {{ c.detalles.count }} producto(s)</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <a
+                            href="{% url 'descargar_ticket' c.id %}"
+                            class="text-xs text-[#b39368] hover:underline font-bold flex items-center gap-1"
+                        >
+                            <i class="fa-solid fa-file-pdf"></i> PDF
+                        </a>
+                        <span class="text-base font-black text-[#1c1c1c]">${{ c.total|floatformat:2 }} MXN</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+    </main>
+
+    <footer class="bg-[#222222] text-neutral-400 py-6 text-center text-xs">
+        &copy; 2026 Culto Fútbol 5F. Todos los derechos reservados.
+    </footer>
+
+</body>
+</html>
